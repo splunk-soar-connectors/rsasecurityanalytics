@@ -84,7 +84,9 @@ class RSASAConnector(phantom.BaseConnector):
 
         current_origin = self._get_url_origin(config[consts.RSASA_JSON_URL])
         if current_origin is None:
-            return self.set_status(phantom.APP_ERROR, "Asset URL must use HTTP or HTTPS and include a valid host.")
+            return self.set_status(
+                phantom.APP_ERROR, "Asset URL must use HTTP or HTTPS and include a valid host."
+            )
 
         credential_origin = self._state.get(consts.RSASA_JSON_CREDENTIAL_ORIGIN)
         if credential_origin and credential_origin != current_origin:
@@ -96,7 +98,10 @@ class RSASAConnector(phantom.BaseConnector):
 
         url = f"{config[consts.RSASA_JSON_URL]}/j_spring_security_check"
 
-        data = {"j_username": config[consts.RSASA_JSON_USERNAME], "j_password": config[consts.RSASA_JSON_PASSWORD]}
+        data = {
+            "j_username": config[consts.RSASA_JSON_USERNAME],
+            "j_password": config[consts.RSASA_JSON_PASSWORD],
+        }
 
         try:
             r = self._session.post(
@@ -137,7 +142,12 @@ class RSASAConnector(phantom.BaseConnector):
         inc_man_name = config.get(consts.RSASA_JSON_INCIDENT_MANAGER)
 
         # make the call to get the device manager, to verify the cookie
-        query_params = {"page": 1, "start": 0, "limit": 100, "sort": [{"property": "displayType", "direction": "ASC"}]}
+        query_params = {
+            "page": 1,
+            "start": 0,
+            "limit": 100,
+            "sort": [{"property": "displayType", "direction": "ASC"}],
+        }
 
         endpoint = "/common/devices/types/INCIDENT_MANAGEMENT"
 
@@ -153,7 +163,10 @@ class RSASAConnector(phantom.BaseConnector):
         if not data:
             if self.get_action_identifier() == self.ACTION_ID_TEST_ASSET_CONNECTIVITY:
                 self.save_progress(consts.RSASA_ERR_TEST_CONNECTIVITY)
-            return self.set_status(phantom.APP_ERROR, "Could not find INCIDENT_MANAGEMENT type devices configured, can't continue")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Could not find INCIDENT_MANAGEMENT type devices configured, can't continue",
+            )
 
         matched_index = None
 
@@ -175,7 +188,8 @@ class RSASAConnector(phantom.BaseConnector):
             if self.get_action_identifier() == self.ACTION_ID_TEST_ASSET_CONNECTIVITY:
                 self.save_progress(consts.RSASA_ERR_TEST_CONNECTIVITY)
             return self.set_status(
-                phantom.APP_ERROR, f"Could not get ID of device named '{config[consts.RSASA_JSON_INCIDENT_MANAGER]}'. Can't continue"
+                phantom.APP_ERROR,
+                f"Could not get ID of device named '{config[consts.RSASA_JSON_INCIDENT_MANAGER]}'. Can't continue",
             )
 
         # Asset configuration cannot edit connector state, so the first successful
@@ -272,9 +286,14 @@ class RSASAConnector(phantom.BaseConnector):
                 timeout=consts.RSASA_DEFAULT_REQUEST_TIMEOUT,
             )
         except requests.exceptions.Timeout:
-            return RetVal(result.set_status(phantom.APP_ERROR, consts.RSASA_ERR_SERVER_TIMEOUT), resp_json)
+            return RetVal(
+                result.set_status(phantom.APP_ERROR, consts.RSASA_ERR_SERVER_TIMEOUT), resp_json
+            )
         except Exception as e:
-            return RetVal(result.set_status(phantom.APP_ERROR, consts.RSASA_ERR_SERVER_CONNECTION, e), resp_json)
+            return RetVal(
+                result.set_status(phantom.APP_ERROR, consts.RSASA_ERR_SERVER_CONNECTION, e),
+                resp_json,
+            )
 
         if hasattr(result, "add_debug_data"):
             result.add_debug_data({"r_text": r.text if r else "r is None"})
@@ -283,7 +302,11 @@ class RSASAConnector(phantom.BaseConnector):
             # error
             detail = self._get_http_error_details(r)
             return RetVal(
-                result.set_status(phantom.APP_ERROR, f"Call failed with HTTP Code: {r.status_code}. Reason: {r.reason}. Details: {detail}"), None
+                result.set_status(
+                    phantom.APP_ERROR,
+                    f"Call failed with HTTP Code: {r.status_code}. Reason: {r.reason}. Details: {detail}",
+                ),
+                None,
             )
 
         # Try a json load
@@ -293,23 +316,35 @@ class RSASAConnector(phantom.BaseConnector):
             # r.text is guaranteed to be NON None, it will be empty, but not None
             # TODO the error returned is in HTML need to parse it
             return RetVal(
-                result.set_status(phantom.APP_ERROR, "Server returned a response that was not a JSON. Please check your credentials"), resp_json
+                result.set_status(
+                    phantom.APP_ERROR,
+                    "Server returned a response that was not a JSON. Please check your credentials",
+                ),
+                resp_json,
             )
 
         if not isinstance(resp_json, dict):
             return RetVal(
-                result.set_status(phantom.APP_ERROR, f"Server returned an unexpected JSON response type: {type(resp_json).__name__}"), None
+                result.set_status(
+                    phantom.APP_ERROR,
+                    f"Server returned an unexpected JSON response type: {type(resp_json).__name__}",
+                ),
+                None,
             )
 
         success = resp_json.get("success")
 
         if success is None:
-            return RetVal(result.set_status(phantom.APP_ERROR, "Status info not found in response"), resp_json)
+            return RetVal(
+                result.set_status(phantom.APP_ERROR, "Status info not found in response"), resp_json
+            )
 
         if success is not True:
             message = resp_json.get("message", "Not specified")
             self.save_progress(message)
-            return RetVal(result.set_status(phantom.APP_ERROR, f"Call failed, details: {message}"), resp_json)
+            return RetVal(
+                result.set_status(phantom.APP_ERROR, f"Call failed, details: {message}"), resp_json
+            )
 
         return RetVal(phantom.APP_SUCCESS, resp_json)
 
@@ -332,7 +367,8 @@ class RSASAConnector(phantom.BaseConnector):
         self.debug_print(param)
         action_result = self.add_action_result(phantom.ActionResult(param))
         return action_result.set_status(
-            phantom.APP_ERROR, "This action has been deprecated. Please use the NetWitness Logs and Packets 'restart device' action instead."
+            phantom.APP_ERROR,
+            "This action has been deprecated. Please use the NetWitness Logs and Packets 'restart device' action instead.",
         )
 
     def _list_incidents(self, param):
@@ -350,19 +386,27 @@ class RSASAConnector(phantom.BaseConnector):
         if start_time or end_time:
             try:
                 if start_time:
-                    start_epoch = int((datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S") - epoch).total_seconds() * 1000)
+                    start_epoch = int(
+                        (datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S") - epoch).total_seconds()
+                        * 1000
+                    )
                 else:
                     start_epoch = consts.RSASA_DEFAULT_START_TIME
 
                 if end_time:
-                    end_epoch = int((datetime.strptime(end_time, "%Y-%m-%d %H:%M:%S") - epoch).total_seconds() * 1000)
+                    end_epoch = int(
+                        (datetime.strptime(end_time, "%Y-%m-%d %H:%M:%S") - epoch).total_seconds()
+                        * 1000
+                    )
                 else:
                     end_epoch = int(time.time() * 1000)
 
             except ValueError as e:
                 return action_result.set_status(phantom.APP_ERROR, str(e))
 
-        ret_val, incidents = self._get_incidents(action_result, max_incidents, start_epoch, end_epoch, sort="DESC")
+        ret_val, incidents = self._get_incidents(
+            action_result, max_incidents, start_epoch, end_epoch, sort="DESC"
+        )
 
         if not ret_val:
             return ret_val
@@ -418,10 +462,16 @@ class RSASAConnector(phantom.BaseConnector):
     def _get_incidents(self, action_result, limit, start_time, end_time, sort="ASC"):
         """get all incidents in a time range"""
 
-        query_params = {"limit": limit, "start": 0, "sort": f'[{{"property": "created", "direction": "{sort}"}}]'}
+        query_params = {
+            "limit": limit,
+            "start": 0,
+            "sort": f'[{{"property": "created", "direction": "{sort}"}}]',
+        }
 
         if start_time and end_time:
-            query_params["filter"] = f'[{{"property": "created", "value": [{start_time}, {end_time}]}}]'
+            query_params["filter"] = (
+                f'[{{"property": "created", "value": [{start_time}, {end_time}]}}]'
+            )
 
         endpoint = f"/ajax/incidents/{self._inc_mgnt_id}"
 
@@ -534,12 +584,18 @@ class RSASAConnector(phantom.BaseConnector):
             if not isinstance(link, dict):
                 continue
             link_url = link.get("url")
-            if link.get("type") == "investigate_original_event" and isinstance(link_url, str) and link_url:
+            if (
+                link.get("type") == "investigate_original_event"
+                and isinstance(link_url, str)
+                and link_url
+            ):
                 investigate_url = f"{self._base_url}{link_url}"
                 event_id = link_url.split("/")[-1]
 
         if not investigate_url or not event_id:
-            return RetVal(phantom.APP_ERROR, "Could not extract file hash. Could not find investigate URL.")
+            return RetVal(
+                phantom.APP_ERROR, "Could not extract file hash. Could not find investigate URL."
+            )
 
         try:
             r = self._session.get(
@@ -599,7 +655,11 @@ class RSASAConnector(phantom.BaseConnector):
                 return RetVal(phantom.APP_ERROR, "Could not parse file metadata response.")
 
             file_list = response_data.get("fileList") or []
-            if not isinstance(file_list, list) or not file_list or not isinstance(file_list[0], list):
+            if (
+                not isinstance(file_list, list)
+                or not file_list
+                or not isinstance(file_list[0], list)
+            ):
                 return RetVal(phantom.APP_ERROR, "Could not find file metadata in response.")
 
             for entry in file_list[0]:
@@ -662,7 +722,9 @@ class RSASAConnector(phantom.BaseConnector):
         container_count = consts.RSASA_DEFAULT_CONTAINER_COUNT
 
         if param:
-            container_count = param.get(phantom.APP_JSON_CONTAINER_COUNT, consts.RSASA_DEFAULT_CONTAINER_COUNT)
+            container_count = param.get(
+                phantom.APP_JSON_CONTAINER_COUNT, consts.RSASA_DEFAULT_CONTAINER_COUNT
+            )
 
         total_results = len(results)
         results = results[:container_count]
@@ -684,11 +746,15 @@ class RSASAConnector(phantom.BaseConnector):
                 failed += 1
                 continue
 
-            self.debug_print(f"save_container returns, value: {ret_val}, reason: {message}, id: {container_id}")
+            self.debug_print(
+                f"save_container returns, value: {ret_val}, reason: {message}, id: {container_id}"
+            )
 
             if phantom.is_fail(ret_val):
                 self.save_progress(message)
-                message = "Failed to add Container for id: {}, error msg: {}".format(container.get("source_data_identifier", "N/A"), message)
+                message = "Failed to add Container for id: {}, error msg: {}".format(
+                    container.get("source_data_identifier", "N/A"), message
+                )
                 self.debug_print(message)
                 failed += 1
                 continue
@@ -726,7 +792,9 @@ class RSASAConnector(phantom.BaseConnector):
                     self.debug_print("Handled Exception while saving artifact", e)
                     incident_failed = True
                     continue
-                self.debug_print(f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}")
+                self.debug_print(
+                    f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}"
+                )
                 if phantom.is_fail(ret_val) or not artifact_id:
                     incident_failed = True
 
@@ -793,7 +861,9 @@ class RSASAConnector(phantom.BaseConnector):
         )
 
         # get the incidents
-        ret_val, incidents = self._get_incidents(action_result, max_containers, start_time, end_time)
+        ret_val, incidents = self._get_incidents(
+            action_result, max_containers, start_time, end_time
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -832,13 +902,17 @@ class RSASAConnector(phantom.BaseConnector):
                     self._state.pop(consts.RSASA_JSON_LAST_DATE_TIME, None)
                 else:
                     self._state[consts.RSASA_JSON_LAST_DATE_TIME] = previous_checkpoint
-                self.debug_print(f"{failed_saves} incident(s) were not durably saved; checkpoint was not advanced")
+                self.debug_print(
+                    f"{failed_saves} incident(s) were not durably saved; checkpoint was not advanced"
+                )
             elif len(incidents) == int(max_containers):
                 try:
                     incident_time = int(incidents[-1]["created"])
                 except (KeyError, TypeError, ValueError):
                     incident_time = end_time
-                self._state[consts.RSASA_JSON_LAST_DATE_TIME] = min(max(incident_time + 1, start_time), end_time + 1)
+                self._state[consts.RSASA_JSON_LAST_DATE_TIME] = min(
+                    max(incident_time + 1, start_time), end_time + 1
+                )
             else:
                 self._state[consts.RSASA_JSON_LAST_DATE_TIME] = end_time + 1
 

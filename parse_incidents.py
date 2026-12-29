@@ -140,7 +140,9 @@ def parse_incidents(incidents, base_connector):
             container = {}
             artifacts = []
             container["data"] = incident
-            container["name"] = "{} - {}".format(incident["id"], _strip_format_controls(incident["name"]))
+            container["name"] = "{} - {}".format(
+                incident["id"], _strip_format_controls(incident["name"])
+            )
             container["description"] = _strip_format_controls(incident["summary"])
             container["source_data_identifier"] = incident["id"]
         except Exception as error:
