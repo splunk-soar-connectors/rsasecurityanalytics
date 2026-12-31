@@ -12,9 +12,9 @@
     "product_vendor": "RSA",
     "product_name": "RSA Security Analytics",
     "product_version_regex": ".*",
-    "min_phantom_version": "5.2.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "latest_tested_versions": [
         "On-prem v10.6.0.0.22075-5"
     ],
@@ -1033,9 +1033,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }

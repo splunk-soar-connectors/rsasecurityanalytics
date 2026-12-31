@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.2 <br>
 Product Vendor: RSA <br>
 Product Name: RSA Security Analytics <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This App supports ingestion and investigative actions on RSA Security Analytics
 
