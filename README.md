@@ -1,7 +1,7 @@
 # RSA Security Analytics
 
 Publisher: Splunk <br>
-Connector Version: 3.0.2 <br>
+Connector Version: 3.0.3 <br>
 Product Vendor: RSA <br>
 Product Name: RSA Security Analytics <br>
 Minimum Product Version: 7.0.0
