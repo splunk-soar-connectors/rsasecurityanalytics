@@ -174,7 +174,7 @@ class RSASAConnector(phantom.BaseConnector):
 
         try:
             matched_index = names.index(inc_man_name)
-        except:
+        except BaseException:
             if self.get_action_identifier() == self.ACTION_ID_TEST_ASSET_CONNECTIVITY:
                 self.save_progress(consts.RSASA_ERR_TEST_CONNECTIVITY)
             return self.set_status(
@@ -252,7 +252,7 @@ class RSASAConnector(phantom.BaseConnector):
             try:
                 soup = BeautifulSoup(r.text, "html.parser")
                 return soup.text
-            except:
+            except BaseException:
                 pass
 
         return ""
@@ -312,7 +312,7 @@ class RSASAConnector(phantom.BaseConnector):
         # Try a json load
         try:
             resp_json = r.json()
-        except:
+        except BaseException:
             # r.text is guaranteed to be NON None, it will be empty, but not None
             # TODO the error returned is in HTML need to parse it
             return RetVal(
@@ -843,7 +843,7 @@ class RSASAConnector(phantom.BaseConnector):
         if self.is_poll_now():
             try:
                 max_containers = int(param[phantom.APP_JSON_CONTAINER_COUNT])
-            except:
+            except BaseException:
                 return action_result.set_status(phantom.APP_ERROR, "Invalid Container count")
 
         else:
