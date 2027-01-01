@@ -1,4 +1,4 @@
-# File: parse_incidents.py
+# This source file is parse_incidents.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #

@@ -1,4 +1,4 @@
-# File: rsasa_connector.py
+# This source file is rsasa_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
@@ -976,9 +976,7 @@ if __name__ == "__main__":
     # Imports
     import sys
 
-    # import pudb
     # Breakpoint at runtime
-    # pudb.set_trace()
     # The first param is the input json file
     with open(sys.argv[1]) as f:
         # Load the input json file
